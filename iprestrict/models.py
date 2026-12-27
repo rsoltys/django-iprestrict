@@ -85,8 +85,10 @@ class RangeBasedIPGroup(IPGroup):
 
     def load_ranges(self):
         self._ranges = {ipu.IPv4: [], ipu.IPv6: []}
-        for r in self.iprange_set.all():
-            self._ranges[r.ip_type].append(r)
+
+        if self.id:
+            for r in self.iprange_set.all():
+                self._ranges[r.ip_type].append(r)
 
     load = load_ranges
 
@@ -114,9 +116,13 @@ class LocationBasedIPGroup(IPGroup):
         verbose_name = 'Location Based IP Group'
 
     def load_locations(self):
-        countries = ", ".join(self.iplocation_set.values_list('country_codes', flat=True)).split(', ')
-        countries.sort()
-        self._countries = ', '.join(countries)
+        if self.id:
+            countries = ", ".join(self.iplocation_set.values_list('country_codes', flat=True)).split(', ')
+            countries.sort()
+            self._countries = ', '.join(countries)
+        else:
+            self._countries = ''
+
 
     load = load_locations
 
